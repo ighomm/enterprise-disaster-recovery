@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recovery-blue
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recovery-blue
+  template:
+    metadata:
+      labels:
+        app: recovery-blue
+    spec:
+      containers:
+        - name: recovery-blue
+          image: nginxdemos/hello:plain-text
+          ports:
+            - containerPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recovery-green
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recovery-green
+  template:
+    metadata:
+      labels:
+        app: recovery-green
+    spec:
+      containers:
+        - name: recovery-green
+          image: nginxdemos/hello:plain-text
+          ports:
+            - containerPort: 3000
