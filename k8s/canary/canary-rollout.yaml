@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: recovery-canary-workload
+  namespace: default
+spec:
+  replicas: 4
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: recovery-canary
+  strategy:
+    canary:
+      canaryService: recovery-canary-preview
+      stableService: recovery-canary-stable
+      trafficRouting:
+        nginx:
+          stableIngress: recovery-canary-ingress
+      analysis:
+        templates:
+          - templateName: success-rate-analysis
+        args:
+          - name: service-name
+            value: recovery-canary-preview
+      steps:
+        - setWeight: 10
+        - pause: { duration: 10m }
+        - setWeight: 25
+        - pause: { duration: 15m }
+        - setWeight: 50
+        - pause: { duration: 20m }
+        - setWeight: 100
+  template:
+    metadata:
+      labels:
+        app: recovery-canary
+    spec:
+      containers:
+        - name: app
+          image: nginxdemos/hello:plain-text
+          ports:
+            - containerPort: 3000
